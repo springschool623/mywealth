@@ -6,11 +6,12 @@ export interface SheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title?: string;
+  header?: ReactNode;
   children: ReactNode;
   className?: string;
 }
 
-export function Sheet({ open, onOpenChange, title, children, className }: SheetProps) {
+export function Sheet({ open, onOpenChange, title, header, children, className }: SheetProps) {
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -25,33 +26,46 @@ export function Sheet({ open, onOpenChange, title, children, className }: SheetP
     };
   }, [open, onOpenChange]);
 
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={title ?? 'Menu'}>
-      <div
-        className="fixed inset-0 bg-background/70 backdrop-blur-sm transition-opacity"
-        onClick={() => onOpenChange(false)}
-      />
+    <div
+      className={cn(
+        'fixed inset-0 z-50 transition-[visibility] duration-300 lg:hidden',
+        open ? 'visible pointer-events-auto' : 'invisible pointer-events-none',
+      )}
+      role="dialog"
+      aria-modal="true"
+      aria-hidden={!open}
+      aria-label={title ?? 'Menu'}
+    >
       <div
         className={cn(
-          'fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-border bg-card p-4 shadow-2xl',
+          'fixed inset-0 bg-background/70 backdrop-blur-sm transition-opacity duration-300',
+          open ? 'opacity-100' : 'opacity-0',
+        )}
+        onClick={() => onOpenChange(false)}
+      />
+      <aside
+        className={cn(
+          'fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-border bg-card p-4 shadow-2xl transition-transform duration-300 ease-out',
+          open ? 'translate-x-0' : '-translate-x-full',
           className,
         )}
       >
-        <div className="mb-3 flex items-center justify-between border-b border-border pb-3">
-          <span className="text-sm font-semibold text-foreground">{title ?? 'MyWealth'}</span>
+        <div className="mb-4 flex items-center justify-between gap-2 border-b border-border pb-3">
+          <div className="min-w-0 flex-1">
+            {header ?? <span className="text-sm font-semibold text-foreground">{title ?? 'MyWealth'}</span>}
+          </div>
           <button
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label="Đóng menu"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto">{children}</div>
-      </div>
+        <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+      </aside>
     </div>
   );
 }

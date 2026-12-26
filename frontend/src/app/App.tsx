@@ -11,8 +11,8 @@ import {
   LayoutDashboard,
   Loader2,
   LogOut,
-  Menu,
   Moon,
+  PanelLeft,
   PiggyBank,
   Settings,
   ShieldAlert,
@@ -252,13 +252,6 @@ export function App() {
     },
   ];
 
-  const bottomTabs: NavItem[] = [
-    { path: '/', label: 'Tổng quan', icon: LayoutDashboard },
-    { path: '/transactions', label: 'Giao dịch', icon: ArrowLeftRight },
-    { path: '/accounts', label: 'Tài khoản', icon: Wallet },
-    { path: '/reports', label: 'Báo cáo', icon: BarChart3 },
-  ];
-
   const currentMeta = PAGE_META[location.pathname] ?? PAGE_META['/']!;
 
   const renderSidebarContent = (onNavigate?: () => void) => (
@@ -324,9 +317,10 @@ export function App() {
             size="icon"
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Mở menu điều hướng"
+            aria-expanded={mobileMenuOpen}
             className="shrink-0"
           >
-            <Menu className="h-5 w-5" />
+            <PanelLeft className="h-5 w-5" />
           </Button>
           <div className="flex min-w-0 items-center gap-2">
             <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
@@ -346,11 +340,22 @@ export function App() {
         </Button>
       </header>
 
-      {/* Mobile / Tablet Slide-out Navigation Sheet */}
+      {/* Mobile / Tablet Slide-in Sidebar */}
       <Sheet
         open={mobileMenuOpen}
         onOpenChange={setMobileMenuOpen}
-        title="MyWealth · Menu"
+        title="MyWealth"
+        header={
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold leading-none">MyWealth</p>
+              <p className="mt-1 truncate text-[11px] text-muted-foreground">Personal-first · v0.1</p>
+            </div>
+          </div>
+        }
       >
         {renderSidebarContent(() => setMobileMenuOpen(false))}
       </Sheet>
@@ -371,7 +376,7 @@ export function App() {
         </aside>
 
         {/* Main Content Area */}
-        <main className="min-w-0 flex-1 px-4 py-5 pb-24 sm:px-6 lg:px-8 lg:py-7 lg:pb-10">
+        <main className="min-w-0 flex-1 px-4 py-5 pb-8 sm:px-6 lg:px-8 lg:py-7 lg:pb-10">
           <div className="mx-auto w-full max-w-7xl">
             <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
               <div className="min-w-0">
@@ -425,39 +430,6 @@ export function App() {
           </div>
         </main>
       </div>
-
-      {/* Mobile / Tablet Bottom Tab Bar */}
-      <nav
-        aria-label="Điều hướng nhanh"
-        className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur lg:hidden"
-      >
-        <div className="grid grid-cols-5">
-          {bottomTabs.map((item) => {
-            const Icon = item.icon;
-            const active = location.pathname === item.path;
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium transition-colors ${
-                  active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-                <span className="truncate">{item.label}</span>
-              </Link>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            className="flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <Menu className="h-5 w-5" />
-            <span>Thêm</span>
-          </button>
-        </div>
-      </nav>
     </div>
   );
 }
