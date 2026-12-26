@@ -17,9 +17,11 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { ApiClientError, apiFetch } from '@/lib/api-client';
 
 const QUICK_PROMPTS = [
@@ -218,12 +220,10 @@ export function AiAssistantPage() {
       )}
 
       {errorMsg && (
-        <Card className="border-destructive/50">
-          <CardContent className="flex items-center gap-2 pt-5 text-sm text-destructive">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>{errorMsg}</span>
-          </CardContent>
-        </Card>
+        <Alert variant="destructive">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <AlertDescription>{errorMsg}</AlertDescription>
+        </Alert>
       )}
 
       {/* Privacy Consent Panel */}
@@ -442,15 +442,15 @@ export function AiAssistantPage() {
                 ))}
               </div>
 
-              <form onSubmit={handleAskSubmit} className="flex gap-2">
-                <input
+              <form onSubmit={handleAskSubmit} className="flex flex-col gap-2 sm:flex-row">
+                <Input
                   type="text"
                   value={question}
                   onChange={(e) => setQuestion(e.target.value)}
                   placeholder="Ví dụ: Quỹ khẩn cấp của tôi đủ mấy tháng?"
-                  className="h-9 flex-1 rounded-md border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                  className="flex-1"
                 />
-                <Button type="submit" size="sm" disabled={asking || question.trim().length < 2}>
+                <Button type="submit" size="sm" className="h-10 shrink-0 whitespace-nowrap md:h-9" disabled={asking || question.trim().length < 2}>
                   {asking ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (

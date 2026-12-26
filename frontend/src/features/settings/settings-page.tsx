@@ -6,9 +6,12 @@ import {
 import { AlertTriangle, CheckCircle2, Loader2, Save } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '@/features/auth/auth-context';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import { ApiClientError } from '@/lib/api-client';
 
 const CURRENCY_OPTIONS: readonly CurrencyCode[] = ['VND', 'USD', 'EUR', 'SGD', 'JPY'];
@@ -124,91 +127,72 @@ export function SettingsPage() {
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label htmlFor="setting-currency" className="text-sm font-medium">
-                  Tiền tệ báo cáo mặc định
-                </label>
-                <select
+                <Label htmlFor="setting-currency">Tiền tệ báo cáo mặc định</Label>
+                <Select
                   id="setting-currency"
                   value={reportingCurrency}
                   onChange={(e) => setReportingCurrency(e.target.value)}
-                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {CURRENCY_OPTIONS.map((code) => (
                     <option key={code} value={code}>
                       {code}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="setting-timezone" className="text-sm font-medium">
-                  Múi giờ hiển thị
-                </label>
-                <select
+                <Label htmlFor="setting-timezone">Múi giờ hiển thị</Label>
+                <Select
                   id="setting-timezone"
                   value={timezone}
                   onChange={(e) => setTimezone(e.target.value)}
-                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {TIMEZONE_OPTIONS.map((tz) => (
                     <option key={tz} value={tz}>
                       {tz}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="setting-locale" className="text-sm font-medium">
-                  Ngôn ngữ / Định dạng vùng
-                </label>
-                <select
+                <Label htmlFor="setting-locale">Ngôn ngữ / Định dạng vùng</Label>
+                <Select
                   id="setting-locale"
                   value={locale}
                   onChange={(e) => setLocale(e.target.value)}
-                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {LOCALE_OPTIONS.map((item) => (
                     <option key={item.value} value={item.value}>
                       {item.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="setting-theme" className="text-sm font-medium">
-                  Giao diện mặc định
-                </label>
-                <select
+                <Label htmlFor="setting-theme">Giao diện mặc định</Label>
+                <Select
                   id="setting-theme"
                   value={theme}
                   onChange={(e) => setTheme(e.target.value as ThemeMode)}
-                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <option value="dark">Tối (Dark)</option>
                   <option value="light">Sáng (Light)</option>
-                </select>
+                </Select>
               </div>
             </div>
 
             {feedback && (
-              <div
-                role="status"
-                className={`flex items-start gap-2 rounded-md border p-3 text-xs ${
-                  feedback.type === 'success'
-                    ? 'border-primary/40 bg-primary/10 text-primary'
-                    : 'border-destructive/40 bg-destructive/10 text-destructive'
-                }`}
-              >
+              <Alert variant={feedback.type === 'success' ? 'success' : 'destructive'}>
                 {feedback.type === 'success' ? (
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 ) : (
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 )}
-                <span>{feedback.message}</span>
-              </div>
+                <AlertDescription>{feedback.message}</AlertDescription>
+              </Alert>
             )}
 
             <Button type="submit" disabled={saving}>

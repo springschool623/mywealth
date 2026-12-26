@@ -2,9 +2,13 @@ import { LoginRequestSchema, RegisterRequestSchema } from '@mywealth/shared';
 import { AlertTriangle, Loader2, ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '@/features/auth/auth-context';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ApiClientError } from '@/lib/api-client';
 
 type AuthMode = 'login' | 'register';
@@ -86,36 +90,18 @@ export function AuthPage() {
 
         <Card>
           <CardHeader>
-            <div className="grid grid-cols-2 gap-2 rounded-md bg-muted p-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('login');
-                  setErrorMessage(null);
-                }}
-                className={`rounded-sm px-3 py-1.5 text-sm font-medium transition-colors ${
-                  mode === 'login'
-                    ? 'bg-card text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                Đăng nhập
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMode('register');
-                  setErrorMessage(null);
-                }}
-                className={`rounded-sm px-3 py-1.5 text-sm font-medium transition-colors ${
-                  mode === 'register'
-                    ? 'bg-card text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                Đăng ký
-              </button>
-            </div>
+            <Tabs
+              value={mode}
+              onValueChange={(val) => {
+                setMode(val as AuthMode);
+                setErrorMessage(null);
+              }}
+            >
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="login">Đăng nhập</TabsTrigger>
+                <TabsTrigger value="register">Đăng ký</TabsTrigger>
+              </TabsList>
+            </Tabs>
             <CardTitle className="pt-3">
               {mode === 'login' ? 'Chào mừng trở lại' : 'Tạo tài khoản MyWealth'}
             </CardTitle>
@@ -130,25 +116,20 @@ export function AuthPage() {
             <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
               {mode === 'register' && (
                 <div className="space-y-1.5">
-                  <label htmlFor="auth-fullname" className="text-sm font-medium">
-                    Họ và tên (tùy chọn)
-                  </label>
-                  <input
+                  <Label htmlFor="auth-fullname">Họ và tên (tùy chọn)</Label>
+                  <Input
                     id="auth-fullname"
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Nguyễn Văn A"
-                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   />
                 </div>
               )}
 
               <div className="space-y-1.5">
-                <label htmlFor="auth-email" className="text-sm font-medium">
-                  Email
-                </label>
-                <input
+                <Label htmlFor="auth-email">Email</Label>
+                <Input
                   id="auth-email"
                   type="email"
                   required
@@ -156,15 +137,12 @@ export function AuthPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="auth-password" className="text-sm font-medium">
-                  Mật khẩu
-                </label>
-                <input
+                <Label htmlFor="auth-password">Mật khẩu</Label>
+                <Input
                   id="auth-password"
                   type="password"
                   required
@@ -172,18 +150,14 @@ export function AuthPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={mode === 'register' ? 'Tối thiểu 8 ký tự' : 'Nhập mật khẩu'}
-                  className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
 
               {errorMessage && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-3 text-xs text-destructive"
-                >
+                <Alert variant="destructive">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{errorMessage}</span>
-                </div>
+                  <AlertDescription>{errorMessage}</AlertDescription>
+                </Alert>
               )}
 
               <Button type="submit" className="w-full" disabled={submitting}>

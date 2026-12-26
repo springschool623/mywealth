@@ -26,9 +26,19 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select } from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { useAuth } from '@/features/auth/auth-context';
 import { ApiClientError, apiFetch } from '@/lib/api-client';
 
@@ -149,17 +159,19 @@ export function DashboardPage() {
           <span className="text-xs text-muted-foreground">Chốt ngày: {summary.asOfDate}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
-            className="flex h-9 rounded-md border border-input bg-background px-2.5 text-sm"
-          >
-            <option value="VND">VND</option>
-            <option value="USD">USD</option>
-            <option value="EUR">EUR</option>
-            <option value="SGD">SGD</option>
-            <option value="JPY">JPY</option>
-          </select>
+          <div className="w-24">
+            <Select
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              aria-label="Tiền tệ báo cáo"
+            >
+              <option value="VND">VND</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="SGD">SGD</option>
+              <option value="JPY">JPY</option>
+            </Select>
+          </div>
           <Button variant="outline" size="sm" onClick={() => void loadDashboard()}>
             <RefreshCw className="h-3.5 w-3.5" />
             Làm mới
@@ -193,15 +205,12 @@ export function DashboardPage() {
       {summary.warnings.length > 0 && (
         <div className="space-y-2">
           {summary.warnings.map((w, idx) => (
-            <div
-              key={`${w.code}-${idx}`}
-              className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-600 dark:text-amber-400"
-            >
+            <Alert key={`${w.code}-${idx}`} variant="warning">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>
+              <AlertDescription>
                 <strong>[{w.code}]</strong> {w.message}
-              </span>
-            </div>
+              </AlertDescription>
+            </Alert>
           ))}
         </div>
       )}
@@ -397,38 +406,40 @@ export function DashboardPage() {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs">
-                  <thead className="border-b border-border bg-muted/40 text-left text-muted-foreground">
-                    <tr>
-                      <th className="p-2">Ngày</th>
-                      <th className="p-2 text-right">Tiền mặt</th>
-                      <th className="p-2 text-right">Thủ công</th>
-                      <th className="p-2 text-right">Đầu tư</th>
-                      <th className="p-2 text-right">Nợ</th>
-                      <th className="p-2 text-right">Net Worth</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border">
-                    {history.map((row) => (
-                      <tr key={row.snapshotDate}>
-                        <td className="p-2">{row.snapshotDate}</td>
-                        <td className="p-2 text-right">{formatMoney(row.cashTotal, ccy)}</td>
-                        <td className="p-2 text-right">
-                          {formatMoney(row.manualAssetsTotal, ccy)}
-                        </td>
-                        <td className="p-2 text-right">{formatMoney(row.portfolioTotal, ccy)}</td>
-                        <td className="p-2 text-right text-destructive">
-                          {formatMoney(row.liabilitiesTotal, ccy)}
-                        </td>
-                        <td className="p-2 text-right font-semibold text-primary">
-                          {formatMoney(row.netWorth, ccy)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <Table className="min-w-[540px] text-xs">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Ngày</TableHead>
+                    <TableHead className="text-right">Tiền mặt</TableHead>
+                    <TableHead className="text-right">Thủ công</TableHead>
+                    <TableHead className="text-right">Đầu tư</TableHead>
+                    <TableHead className="text-right">Nợ</TableHead>
+                    <TableHead className="text-right">Net Worth</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {history.map((row) => (
+                    <TableRow key={row.snapshotDate}>
+                      <TableCell className="whitespace-nowrap">{row.snapshotDate}</TableCell>
+                      <TableCell className="text-right font-mono">
+                        {formatMoney(row.cashTotal, ccy)}
+                      </TableCell>
+                      <TableCell className="text-right font-mono">
+                        {formatMoney(row.manualAssetsTotal, ccy)}
+                      </TableCell>
+                      <TableCell className="text-right font-mono">
+                        {formatMoney(row.portfolioTotal, ccy)}
+                      </TableCell>
+                      <TableCell className="text-right font-mono text-destructive">
+                        {formatMoney(row.liabilitiesTotal, ccy)}
+                      </TableCell>
+                      <TableCell className="text-right font-mono font-semibold text-primary">
+                        {formatMoney(row.netWorth, ccy)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             )}
           </CardContent>
         </Card>

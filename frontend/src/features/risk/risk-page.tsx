@@ -1,9 +1,12 @@
 import type { RiskAlertDto, RiskProfileDto, RiskRuleDto } from '@mywealth/shared';
 import { AlertTriangle, CheckCircle2, Loader2, ShieldAlert } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ApiClientError, apiFetch } from '@/lib/api-client';
 
 export function RiskPage() {
@@ -90,17 +93,18 @@ export function RiskPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-600 dark:text-amber-400">
+      <Alert variant="warning">
         <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-        <span>
+        <AlertDescription>
           Các ngưỡng mặc định (0.5% / lệnh, 10% phân bổ trading) chỉ là <strong>ví dụ học tập</strong>, không phải khuyến nghị đầu tư.
-        </span>
-      </div>
+        </AlertDescription>
+      </Alert>
 
       {feedback && (
-        <div className="flex items-center gap-2 rounded-md border border-primary/40 bg-primary/10 p-3 text-xs text-primary">
-          <CheckCircle2 className="h-4 w-4" /> {feedback}
-        </div>
+        <Alert variant="success">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <AlertDescription>{feedback}</AlertDescription>
+        </Alert>
       )}
 
       {profile && (
@@ -110,30 +114,30 @@ export function RiskPage() {
             <CardDescription>Cập nhật gần nhất: {new Date(profile.updatedAt).toLocaleString('vi-VN')}</CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={(e) => void handleSave(e)} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              <div className="flex flex-col justify-between gap-1">
-                <label className="text-xs font-medium">Rủi ro tối đa / lệnh (%)</label>
-                <input value={maxRisk} onChange={(e) => setMaxRisk(e.target.value)} className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
+            <form onSubmit={(e) => void handleSave(e)} className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="flex flex-col justify-between gap-1.5">
+                <Label>Rủi ro tối đa / lệnh (%)</Label>
+                <Input value={maxRisk} onChange={(e) => setMaxRisk(e.target.value)} />
               </div>
-              <div className="flex flex-col justify-between gap-1">
-                <label className="text-xs font-medium">Tỷ trọng vốn Trading tối đa (%)</label>
-                <input value={maxAlloc} onChange={(e) => setMaxAlloc(e.target.value)} className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
+              <div className="flex flex-col justify-between gap-1.5">
+                <Label>Tỷ trọng vốn Trading tối đa (%)</Label>
+                <Input value={maxAlloc} onChange={(e) => setMaxAlloc(e.target.value)} />
               </div>
-              <div className="flex flex-col justify-between gap-1">
-                <label className="text-xs font-medium">Max Drawdown (%)</label>
-                <input value={maxDd} onChange={(e) => setMaxDd(e.target.value)} className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
+              <div className="flex flex-col justify-between gap-1.5">
+                <Label>Max Drawdown (%)</Label>
+                <Input value={maxDd} onChange={(e) => setMaxDd(e.target.value)} />
               </div>
-              <div className="flex flex-col justify-between gap-1">
-                <label className="text-xs font-medium">Lỗ tối đa ngày (%)</label>
-                <input value={maxDaily} onChange={(e) => setMaxDaily(e.target.value)} className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
+              <div className="flex flex-col justify-between gap-1.5">
+                <Label>Lỗ tối đa ngày (%)</Label>
+                <Input value={maxDaily} onChange={(e) => setMaxDaily(e.target.value)} />
               </div>
-              <div className="flex flex-col justify-between gap-1">
-                <label className="text-xs font-medium">Chuỗi thua tối đa</label>
-                <input value={maxLosses} onChange={(e) => setMaxLosses(e.target.value)} className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
+              <div className="flex flex-col justify-between gap-1.5">
+                <Label>Chuỗi thua tối đa</Label>
+                <Input value={maxLosses} onChange={(e) => setMaxLosses(e.target.value)} />
               </div>
-              <div className="flex flex-col justify-between gap-1">
-                <label className="text-xs font-medium">Vốn PAPER mặc định</label>
-                <input value={paperCap} onChange={(e) => setPaperCap(e.target.value)} className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
+              <div className="flex flex-col justify-between gap-1.5">
+                <Label>Vốn PAPER mặc định</Label>
+                <Input value={paperCap} onChange={(e) => setPaperCap(e.target.value)} />
               </div>
               <div className="flex justify-end sm:col-span-2 xl:col-span-3">
                 <Button type="submit" size="sm" className="whitespace-nowrap">Lưu hồ sơ rủi ro</Button>

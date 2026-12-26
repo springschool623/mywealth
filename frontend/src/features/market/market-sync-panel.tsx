@@ -16,6 +16,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import { ApiClientError, apiFetch } from '@/lib/api-client';
 
 const INTERVAL_OPTIONS = [
@@ -172,9 +175,9 @@ export function MarketSyncPanel({ onSynced }: MarketSyncPanelProps) {
                 Bật đồng bộ định kỳ (Cron)
               </label>
 
-              <div className="space-y-1">
-                <label className="text-[11px] text-muted-foreground">Chu kỳ chạy</label>
-                <select
+              <div className="space-y-1.5">
+                <Label>Chu kỳ chạy</Label>
+                <Select
                   value={intervalMinutes}
                   onChange={(e) => {
                     const matched = INTERVAL_OPTIONS.find(
@@ -182,26 +185,23 @@ export function MarketSyncPanel({ onSynced }: MarketSyncPanelProps) {
                     );
                     if (matched) setIntervalMinutes(matched.value);
                   }}
-                  className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-xs text-foreground"
                 >
                   {INTERVAL_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
                       Mỗi {opt.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
-              <div className="space-y-1">
-                <label className="text-[11px] text-muted-foreground">
-                  Ngưỡng cảnh báo biến động (%)
-                </label>
-                <input
+              <div className="space-y-1.5">
+                <Label>Ngưỡng cảnh báo biến động (%)</Label>
+                <Input
                   type="text"
                   value={thresholdPct}
                   onChange={(e) => setThresholdPct(e.target.value)}
                   placeholder="3.0"
-                  className="h-9 w-full rounded-md border border-input bg-background px-3 font-mono text-xs text-foreground"
+                  className="font-mono"
                 />
               </div>
 

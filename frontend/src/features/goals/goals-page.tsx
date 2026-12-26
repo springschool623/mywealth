@@ -10,6 +10,8 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { apiFetch } from '@/lib/api-client';
 
 function tryParse(raw: string): string | null {
@@ -82,19 +84,19 @@ export function GoalsPage() {
           <CardTitle className="flex items-center gap-2"><Target className="h-5 w-5 text-primary" /> Thêm mục tiêu tài chính</CardTitle>
         </CardHeader>
         <CardContent>
-          <form onSubmit={(e) => void handleCreate(e)} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Tên mục tiêu" className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
-            <select value={goalType} onChange={(e) => setGoalType(e.target.value)} className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm">
+          <form onSubmit={(e) => void handleCreate(e)} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Tên mục tiêu" />
+            <Select value={goalType} onChange={(e) => setGoalType(e.target.value)}>
               <option value="EMERGENCY_FUND">Quỹ khẩn cấp</option>
               <option value="HOME">Mua nhà</option>
               <option value="EDUCATION">Học tập</option>
               <option value="RETIREMENT">Hưu trí</option>
               <option value="OTHER">Khác</option>
-            </select>
-            <input required value={targetRaw} onChange={(e) => setTargetRaw(e.target.value)} placeholder="Mục tiêu (VD: 500tr)" className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
-            <input value={currentRaw} onChange={(e) => setCurrentRaw(e.target.value)} placeholder="Hiện có" className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
-            <input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
-            <Button type="submit" size="sm" className="whitespace-nowrap"><Plus className="h-4 w-4" /> Thêm</Button>
+            </Select>
+            <Input required value={targetRaw} onChange={(e) => setTargetRaw(e.target.value)} placeholder="Mục tiêu (VD: 500tr)" />
+            <Input value={currentRaw} onChange={(e) => setCurrentRaw(e.target.value)} placeholder="Hiện có" />
+            <Input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} />
+            <Button type="submit" size="sm" className="h-10 whitespace-nowrap md:h-9"><Plus className="h-4 w-4" /> Thêm</Button>
           </form>
         </CardContent>
       </Card>
@@ -129,12 +131,12 @@ export function GoalsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <form onSubmit={(e) => void handleSimulate(e)} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-              <input value={simMonthly} onChange={(e) => setSimMonthly(e.target.value)} placeholder="Góp/tháng" className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
-              <input value={simReturn} onChange={(e) => setSimReturn(e.target.value)} placeholder="Lợi suất giả định %/năm" className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
-              <input value={simInflation} onChange={(e) => setSimInflation(e.target.value)} placeholder="Lạm phát %/năm" className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
-              <input value={simMonths} onChange={(e) => setSimMonths(e.target.value)} placeholder="Số tháng" className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
-              <Button type="submit" size="sm" className="whitespace-nowrap">Chạy giả định</Button>
+            <form onSubmit={(e) => void handleSimulate(e)} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+              <Input value={simMonthly} onChange={(e) => setSimMonthly(e.target.value)} placeholder="Góp/tháng" />
+              <Input value={simReturn} onChange={(e) => setSimReturn(e.target.value)} placeholder="Lợi suất giả định %/năm" />
+              <Input value={simInflation} onChange={(e) => setSimInflation(e.target.value)} placeholder="Lạm phát %/năm" />
+              <Input value={simMonths} onChange={(e) => setSimMonths(e.target.value)} placeholder="Số tháng" />
+              <Button type="submit" size="sm" className="h-10 whitespace-nowrap md:h-9">Chạy giả định</Button>
             </form>
             {simResult && (
               <div className="rounded-md border border-border bg-muted/40 p-3 text-xs space-y-1">

@@ -10,6 +10,8 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { apiFetch } from '@/lib/api-client';
 
 function todayIso() {
@@ -165,13 +167,17 @@ export function InvestmentsPage() {
         <Card>
           <CardHeader><CardTitle>Tạo danh mục</CardTitle></CardHeader>
           <CardContent>
-            <form onSubmit={(e) => void handleCreatePortfolio(e)} className="flex flex-wrap gap-2">
-              <input required value={pfName} onChange={(e) => setPfName(e.target.value)} placeholder="Tên danh mục (VD: Cổ phiếu dài hạn)" className="flex h-9 flex-1 rounded-md border border-input bg-background px-2.5 text-sm" />
-              <select value={pfCcy} onChange={(e) => setPfCcy(e.target.value)} className="flex h-9 rounded-md border border-input bg-background px-2.5 text-sm">
-                <option value="VND">VND</option>
-                <option value="USD">USD</option>
-              </select>
-              <Button type="submit" size="sm"><Plus className="h-4 w-4" /> Tạo</Button>
+            <form onSubmit={(e) => void handleCreatePortfolio(e)} className="flex flex-col gap-2 sm:flex-row">
+              <Input required value={pfName} onChange={(e) => setPfName(e.target.value)} placeholder="Tên danh mục (VD: Cổ phiếu dài hạn)" className="flex-1" />
+              <div className="flex gap-2">
+                <div className="w-24 shrink-0">
+                  <Select value={pfCcy} onChange={(e) => setPfCcy(e.target.value)}>
+                    <option value="VND">VND</option>
+                    <option value="USD">USD</option>
+                  </Select>
+                </div>
+                <Button type="submit" size="sm" className="h-10 whitespace-nowrap md:h-9"><Plus className="h-4 w-4" /> Tạo</Button>
+              </div>
             </form>
           </CardContent>
         </Card>
@@ -180,20 +186,22 @@ export function InvestmentsPage() {
           <CardHeader><CardTitle>Thêm mã tài sản</CardTitle></CardHeader>
           <CardContent>
             <form onSubmit={(e) => void handleCreateInstrument(e)} className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-              <input required value={instSymbol} onChange={(e) => setInstSymbol(e.target.value)} placeholder="Mã (VCB)" className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
-              <input required value={instName} onChange={(e) => setInstName(e.target.value)} placeholder="Tên mã" className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
-              <select value={instClass} onChange={(e) => setInstClass(e.target.value)} className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm">
+              <Input required value={instSymbol} onChange={(e) => setInstSymbol(e.target.value)} placeholder="Mã (VCB)" />
+              <Input required value={instName} onChange={(e) => setInstName(e.target.value)} placeholder="Tên mã" />
+              <Select value={instClass} onChange={(e) => setInstClass(e.target.value)}>
                 <option value="STOCK">STOCK</option>
                 <option value="ETF">ETF</option>
                 <option value="MUTUAL_FUND">FUND</option>
                 <option value="CRYPTO">CRYPTO</option>
-              </select>
-              <div className="flex min-w-0 gap-1">
-                <select value={instCcy} onChange={(e) => setInstCcy(e.target.value)} className="flex h-9 w-20 shrink-0 rounded-md border border-input bg-background px-2 text-sm">
-                  <option value="VND">VND</option>
-                  <option value="USD">USD</option>
-                </select>
-                <Button type="submit" size="sm" className="flex-1 whitespace-nowrap">Thêm</Button>
+              </Select>
+              <div className="flex min-w-0 gap-1.5">
+                <div className="w-24 shrink-0">
+                  <Select value={instCcy} onChange={(e) => setInstCcy(e.target.value)}>
+                    <option value="VND">VND</option>
+                    <option value="USD">USD</option>
+                  </Select>
+                </div>
+                <Button type="submit" size="sm" className="h-10 flex-1 whitespace-nowrap md:h-9">Thêm</Button>
               </div>
             </form>
           </CardContent>
@@ -206,21 +214,21 @@ export function InvestmentsPage() {
           <CardDescription>Đang chọn danh mục:</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={(e) => void handleAddTxn(e)} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            <select value={selectedPortfolioId} onChange={(e) => setSelectedPortfolioId(e.target.value)} className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm">
+          <form onSubmit={(e) => void handleAddTxn(e)} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            <Select value={selectedPortfolioId} onChange={(e) => setSelectedPortfolioId(e.target.value)}>
               {portfolios.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-            <select value={txnInstId} onChange={(e) => setTxnInstId(e.target.value)} className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm">
+            </Select>
+            <Select value={txnInstId} onChange={(e) => setTxnInstId(e.target.value)}>
               {instruments.map((i) => <option key={i.id} value={i.id}>{i.symbol}</option>)}
-            </select>
-            <select value={txnType} onChange={(e) => setTxnType(e.target.value as 'BUY' | 'SELL' | 'DIVIDEND')} className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm">
+            </Select>
+            <Select value={txnType} onChange={(e) => setTxnType(e.target.value as 'BUY' | 'SELL' | 'DIVIDEND')}>
               <option value="BUY">BUY</option>
               <option value="SELL">SELL</option>
               <option value="DIVIDEND">DIVIDEND</option>
-            </select>
-            <input value={txnQty} onChange={(e) => setTxnQty(e.target.value)} placeholder="KL" className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
-            <input value={txnPrice} onChange={(e) => setTxnPrice(e.target.value)} placeholder="Giá / Cổ tức" className="flex h-9 w-full min-w-0 rounded-md border border-input bg-background px-2.5 text-sm" />
-            <Button type="submit" size="sm" className="whitespace-nowrap">Lưu giao dịch</Button>
+            </Select>
+            <Input value={txnQty} onChange={(e) => setTxnQty(e.target.value)} placeholder="KL" />
+            <Input value={txnPrice} onChange={(e) => setTxnPrice(e.target.value)} placeholder="Giá / Cổ tức" />
+            <Button type="submit" size="sm" className="h-10 whitespace-nowrap md:h-9">Lưu giao dịch</Button>
           </form>
         </CardContent>
       </Card>
@@ -235,11 +243,11 @@ export function InvestmentsPage() {
             {instruments.map((i) => (
               <div key={i.id} className="flex min-w-0 items-center gap-2 rounded-md border border-border p-2 text-xs">
                 <span className="w-14 shrink-0 font-semibold">{i.symbol}</span>
-                <input
+                <Input
                   value={priceDrafts[i.id] ?? ''}
                   onChange={(e) => setPriceDrafts((prev) => ({ ...prev, [i.id]: e.target.value }))}
                   placeholder={i.latestPrice ?? 'Giá mới'}
-                  className="flex h-8 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-xs"
+                  className="h-8 flex-1 text-xs md:h-8"
                 />
               </div>
             ))}
