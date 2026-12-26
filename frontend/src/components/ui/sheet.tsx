@@ -46,7 +46,7 @@ export function Sheet({ open, onOpenChange, title, header, children, className }
       />
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-border bg-card p-4 shadow-2xl transition-transform duration-300 ease-out',
+          'fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col border-r border-border bg-card p-4 shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
           open ? 'translate-x-0' : '-translate-x-full',
           className,
         )}

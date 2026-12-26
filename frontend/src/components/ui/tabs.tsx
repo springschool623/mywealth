@@ -49,7 +49,7 @@ export function TabsTrigger({ value, className, ...props }: TabsTriggerProps) {
       data-state={active ? 'active' : 'inactive'}
       onClick={() => ctx?.onValueChange(value)}
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
+        'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium ring-offset-background transition-all duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
         active
           ? 'bg-background text-foreground shadow-sm'
           : 'text-muted-foreground hover:text-foreground',
@@ -67,5 +67,5 @@ export interface TabsContentProps extends HTMLAttributes<HTMLDivElement> {
 export function TabsContent({ value, className, ...props }: TabsContentProps) {
   const ctx = useContext(TabsContext);
   if (ctx?.value !== value) return null;
-  return <div role="tabpanel" className={cn('mt-4', className)} {...props} />;
+  return <div role="tabpanel" className={cn('mt-4 animate-page-enter', className)} {...props} />;
 }

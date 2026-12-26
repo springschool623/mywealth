@@ -107,7 +107,7 @@ interface NavGroup {
 
 function PageLoader() {
   return (
-    <div className="flex items-center gap-2 py-12 text-sm text-muted-foreground">
+    <div className="flex animate-fade-in items-center gap-2 py-12 text-sm text-muted-foreground">
       <Loader2 className="h-4 w-4 animate-spin text-primary" />
       Đang tải trang...
     </div>
@@ -270,13 +270,13 @@ export function App() {
                   key={item.path}
                   to={item.path}
                   onClick={onNavigate}
-                  className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${
+                  className={`group flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-all duration-150 ease-out active:scale-[0.98] ${
                     active
                       ? 'bg-primary/15 font-semibold text-primary'
                       : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                   }`}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:scale-110" />
                   <span className="truncate">{item.label}</span>
                 </Link>
               );
@@ -402,31 +402,33 @@ export function App() {
               </div>
             </header>
 
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
-                <Route path="/" element={<DashboardPage />} />
-                <Route path="/accounts" element={<AccountsPage />} />
-                <Route path="/transactions" element={<TransactionsPage />} />
-                <Route path="/budgets" element={<BudgetsPage />} />
-                <Route path="/reports" element={<ReportsPage />} />
-                <Route path="/assets" element={<AssetsLiabilitiesPage />} />
-                <Route path="/categories" element={<CategoriesPage />} />
-                <Route path="/trading" element={<TradingPage />} />
-                <Route path="/risk" element={<RiskPage />} />
-                <Route path="/playbook" element={<PlaybookPage />} />
-                <Route path="/investments" element={<InvestmentsPage />} />
-                <Route path="/market" element={<MarketPage />} />
-                {ENABLE_BACKTESTING && (
-                  <Route path="/backtesting" element={<BacktestingPage />} />
-                )}
-                <Route path="/goals" element={<GoalsPage />} />
-                <Route path="/imports" element={<ImportsPage />} />
-                <Route path="/assistant" element={<AiAssistantPage />} />
-                {ENABLE_SAAS && <Route path="/saas" element={<SaasPage />} />}
-                <Route path="/settings" element={<SettingsPage />} />
-                <Route path="*" element={<DashboardPage />} />
-              </Routes>
-            </Suspense>
+            <div key={location.pathname} className="animate-page-enter">
+              <Suspense fallback={<PageLoader />}>
+                <Routes>
+                  <Route path="/" element={<DashboardPage />} />
+                  <Route path="/accounts" element={<AccountsPage />} />
+                  <Route path="/transactions" element={<TransactionsPage />} />
+                  <Route path="/budgets" element={<BudgetsPage />} />
+                  <Route path="/reports" element={<ReportsPage />} />
+                  <Route path="/assets" element={<AssetsLiabilitiesPage />} />
+                  <Route path="/categories" element={<CategoriesPage />} />
+                  <Route path="/trading" element={<TradingPage />} />
+                  <Route path="/risk" element={<RiskPage />} />
+                  <Route path="/playbook" element={<PlaybookPage />} />
+                  <Route path="/investments" element={<InvestmentsPage />} />
+                  <Route path="/market" element={<MarketPage />} />
+                  {ENABLE_BACKTESTING && (
+                    <Route path="/backtesting" element={<BacktestingPage />} />
+                  )}
+                  <Route path="/goals" element={<GoalsPage />} />
+                  <Route path="/imports" element={<ImportsPage />} />
+                  <Route path="/assistant" element={<AiAssistantPage />} />
+                  {ENABLE_SAAS && <Route path="/saas" element={<SaasPage />} />}
+                  <Route path="/settings" element={<SettingsPage />} />
+                  <Route path="*" element={<DashboardPage />} />
+                </Routes>
+              </Suspense>
+            </div>
           </div>
         </main>
       </div>

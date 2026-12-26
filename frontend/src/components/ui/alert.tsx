@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
 const alertVariants = cva(
-  'relative flex w-full items-start gap-3 rounded-lg border px-4 py-3 text-sm',
+  'relative flex w-full animate-slide-down items-start gap-3 rounded-lg border px-4 py-3 text-sm transition-all duration-200',
   {
     variants: {
       variant: {
