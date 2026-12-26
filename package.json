@@ -1,0 +1,22 @@
+{
+  "name": "mywealth",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "build": "pnpm --filter @mywealth/shared build && pnpm --filter @mywealth/backend build && pnpm --filter @mywealth/frontend build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @mywealth/shared test && pnpm --filter @mywealth/backend test && pnpm --filter @mywealth/frontend test",
+    "dev:backend": "pnpm --filter @mywealth/backend start:dev",
+    "dev:frontend": "pnpm --filter @mywealth/frontend dev",
+    "prisma:validate": "pnpm --filter @mywealth/backend exec prisma validate",
+    "prisma:generate": "pnpm --filter @mywealth/backend exec prisma generate",
+    "prisma:migrate": "pnpm --filter @mywealth/backend exec prisma migrate dev",
+    "db:backup": "powershell -ExecutionPolicy Bypass -File scripts/db-backup.ps1",
+    "db:restore": "powershell -ExecutionPolicy Bypass -File scripts/db-restore.ps1"
+  }
+}

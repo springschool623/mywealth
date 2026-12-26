@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Test & coverage
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Database backups
+backups/*.sql
+backups/*.dump
+backups/*.tar
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

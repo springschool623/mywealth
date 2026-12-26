@@ -1,0 +1,770 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  fullName     String?  @map("full_name")
+  role         String   @default("USER")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  settings              UserSetting?
+  refreshTokens         RefreshToken[]
+  auditLogs             AuditLog[]
+  financialAccounts     FinancialAccount[]
+  transactionCategories TransactionCategory[]
+  financeTransactions   FinanceTransaction[]
+  budgets               Budget[]
+  assets                Asset[]
+  assetValuations       AssetValuation[]
+  liabilities           Liability[]
+  fxRates               FxRate[]
+  netWorthSnapshots     NetWorthSnapshot[]
+  tradingStrategies     TradingStrategy[]
+  trades                Trade[]
+  tradeReviews          TradeReview[]
+  mistakeTags           MistakeTag[]
+  playbookNotes         PlaybookNote[]
+  riskProfile           RiskProfile?
+  riskRules             RiskRule[]
+  riskAlerts            RiskAlert[]
+  importBatches         ImportBatch[]
+  portfolios            Portfolio[]
+  instruments           Instrument[]
+  investmentTxns        InvestmentTransaction[]
+  holdingsSnapshots     HoldingsSnapshot[]
+  financialGoals        FinancialGoal[]
+  goalContributions     GoalContribution[]
+  aiAssistantConsent    AiAssistantConsent?
+  marketSyncConfig      MarketSyncConfig?
+  marketSyncRuns        MarketSyncRun[]
+  backtestRuns          BacktestRun[]
+  subscription          UserSubscription?
+
+  @@map("users")
+}
+
+model UserSetting {
+  userId            String   @id @map("user_id") @db.Uuid
+  reportingCurrency String   @default("VND") @map("reporting_currency") @db.Char(3)
+  timezone          String   @default("Asia/Ho_Chi_Minh")
+  locale            String   @default("vi-VN")
+  theme             String   @default("dark")
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+model RefreshToken {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model AuditLog {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  entityType  String   @map("entity_type")
+  entityId    String   @map("entity_id") @db.Uuid
+  action      String
+  beforeState Json?    @map("before_state")
+  afterState  Json?    @map("after_state")
+  ipAddress   String?  @map("ip_address")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, entityType, entityId])
+  @@map("audit_logs")
+}
+
+model FinancialAccount {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId             String    @map("user_id") @db.Uuid
+  name               String
+  accountType        String    @map("account_type")
+  capitalBucket      String    @map("capital_bucket")
+  currencyCode       String    @map("currency_code") @db.Char(3)
+  openingBalance     Decimal   @map("opening_balance") @db.Decimal(24, 8)
+  openingBalanceDate DateTime  @map("opening_balance_date") @db.Date
+  institutionName    String?   @map("institution_name")
+  isActive           Boolean   @default(true) @map("is_active")
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions FinanceTransaction[]
+  trades       Trade[]
+
+  @@index([userId, capitalBucket])
+  @@map("financial_accounts")
+}
+
+model TransactionCategory {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  parentId  String?  @map("parent_id") @db.Uuid
+  name      String
+  kind      String
+  icon      String?
+  color     String?
+  isSystem  Boolean  @default(false) @map("is_system")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent       TransactionCategory?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children     TransactionCategory[] @relation("CategoryHierarchy")
+  transactions FinanceTransaction[]
+  budgets      Budget[]
+
+  @@index([userId, kind])
+  @@map("transaction_categories")
+}
+
+model FinanceTransaction {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  accountId       String    @map("account_id") @db.Uuid
+  categoryId      String?   @map("category_id") @db.Uuid
+  type            String
+  direction       String?
+  amount          Decimal   @db.Decimal(24, 8)
+  feeAmount       Decimal   @default(0) @map("fee_amount") @db.Decimal(24, 8)
+  currencyCode    String    @map("currency_code") @db.Char(3)
+  fxRateSnapshot  Decimal?  @map("fx_rate_snapshot") @db.Decimal(24, 8)
+  fxRateDate      DateTime? @map("fx_rate_date") @db.Date
+  transactionDate DateTime  @map("transaction_date") @db.Date
+  note            String?
+  transferGroupId String?   @map("transfer_group_id") @db.Uuid
+  importBatchId   String?   @map("import_batch_id") @db.Uuid
+  source          String    @default("MANUAL")
+  fingerprint     String?
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account     FinancialAccount     @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  category    TransactionCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  importBatch ImportBatch?         @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+
+  @@index([userId, transactionDate(sort: Desc)])
+  @@index([userId, accountId])
+  @@index([transferGroupId])
+  @@map("finance_transactions")
+}
+
+model Budget {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  categoryId   String   @map("category_id") @db.Uuid
+  periodMonth  DateTime @map("period_month") @db.Date
+  limitAmount  Decimal  @map("limit_amount") @db.Decimal(24, 8)
+  currencyCode String   @map("currency_code") @db.Char(3)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category TransactionCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, categoryId, periodMonth])
+  @@index([userId, periodMonth])
+  @@map("budgets")
+}
+
+model Asset {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  name            String
+  assetType       String    @map("asset_type")
+  currencyCode    String    @map("currency_code") @db.Char(3)
+  acquisitionCost Decimal?  @map("acquisition_cost") @db.Decimal(24, 8)
+  acquiredDate    DateTime? @map("acquired_date") @db.Date
+  liquidityNote   String?   @map("liquidity_note")
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  valuations AssetValuation[]
+
+  @@index([userId])
+  @@map("assets")
+}
+
+model AssetValuation {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  assetId       String   @map("asset_id") @db.Uuid
+  valuationDate DateTime @map("valuation_date") @db.Date
+  value         Decimal  @db.Decimal(24, 8)
+  currencyCode  String   @map("currency_code") @db.Char(3)
+  source        String   @default("MANUAL")
+  note          String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  asset Asset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([assetId, valuationDate(sort: Desc)])
+  @@map("asset_valuations")
+}
+
+model Liability {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  name            String
+  liabilityType   String    @map("liability_type")
+  currencyCode    String    @map("currency_code") @db.Char(3)
+  currentBalance  Decimal   @map("current_balance") @db.Decimal(24, 8)
+  interestRatePct Decimal?  @map("interest_rate_pct") @db.Decimal(10, 4)
+  dueDate         DateTime? @map("due_date") @db.Date
+  asOfDate        DateTime  @map("as_of_date") @db.Date
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("liabilities")
+}
+
+model FxRate {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String?  @map("user_id") @db.Uuid
+  baseCurrency  String   @map("base_currency") @db.Char(3)
+  quoteCurrency String   @map("quote_currency") @db.Char(3)
+  rate          Decimal  @db.Decimal(24, 8)
+  effectiveDate DateTime @map("effective_date") @db.Date
+  source        String   @default("MANUAL")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([baseCurrency, quoteCurrency, effectiveDate(sort: Desc)])
+  @@map("fx_rates")
+}
+
+model NetWorthSnapshot {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  snapshotDate      DateTime @map("snapshot_date") @db.Date
+  reportingCurrency String   @map("reporting_currency") @db.Char(3)
+  cashTotal         Decimal  @map("cash_total") @db.Decimal(24, 8)
+  manualAssetsTotal Decimal  @map("manual_assets_total") @db.Decimal(24, 8)
+  portfolioTotal    Decimal  @default(0) @map("portfolio_total") @db.Decimal(24, 8)
+  liabilitiesTotal  Decimal  @map("liabilities_total") @db.Decimal(24, 8)
+  netWorth          Decimal  @map("net_worth") @db.Decimal(24, 8)
+  bucketBreakdown   Json     @map("bucket_breakdown")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, snapshotDate, reportingCurrency])
+  @@index([userId, snapshotDate(sort: Desc)])
+  @@map("net_worth_snapshots")
+}
+
+model TradingStrategy {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String   @map("user_id") @db.Uuid
+  name              String
+  description       String?
+  marketFocus       String?  @map("market_focus")
+  checklistTemplate Json     @default("[]") @map("checklist_template")
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trades        Trade[]
+  playbookNotes PlaybookNote[]
+
+  @@index([userId])
+  @@map("trading_strategies")
+}
+
+model Trade {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  accountId         String?   @map("account_id") @db.Uuid
+  strategyId        String?   @map("strategy_id") @db.Uuid
+  mode              String
+  status            String
+  symbol            String
+  market            String
+  direction         String
+  currencyCode      String    @map("currency_code") @db.Char(3)
+  quantity          Decimal   @db.Decimal(24, 8)
+  entryPrice        Decimal   @map("entry_price") @db.Decimal(24, 8)
+  exitPrice         Decimal?  @map("exit_price") @db.Decimal(24, 8)
+  stopLoss          Decimal?  @map("stop_loss") @db.Decimal(24, 8)
+  takeProfit        Decimal?  @map("take_profit") @db.Decimal(24, 8)
+  fees              Decimal   @default(0) @db.Decimal(24, 8)
+  plannedRiskAmount Decimal?  @map("planned_risk_amount") @db.Decimal(24, 8)
+  netPnl            Decimal?  @map("net_pnl") @db.Decimal(24, 8)
+  rMultiple         Decimal?  @map("r_multiple") @db.Decimal(12, 4)
+  openedAt          DateTime  @map("opened_at") @db.Timestamptz(6)
+  closedAt          DateTime? @map("closed_at") @db.Timestamptz(6)
+  entryReason       String?   @map("entry_reason")
+  exitReason        String?   @map("exit_reason")
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account       FinancialAccount?   @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  strategy      TradingStrategy?    @relation(fields: [strategyId], references: [id], onDelete: SetNull)
+  review        TradeReview?
+  mistakeTags   TradeMistakeTag[]
+  playbookLinks PlaybookTradeLink[]
+  riskAlerts    RiskAlert[]
+
+  @@index([userId, mode, status, closedAt(sort: Desc)])
+  @@map("trades")
+}
+
+model TradeReview {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  tradeId           String    @unique @map("trade_id") @db.Uuid
+  preTradeChecklist Json      @default("[]") @map("pre_trade_checklist")
+  emotionBefore     String?   @map("emotion_before")
+  emotionAfter      String?   @map("emotion_after")
+  followedPlan      Boolean?  @map("followed_plan")
+  disciplineScore   Int?      @map("discipline_score")
+  lessonLearned     String?   @map("lesson_learned")
+  reviewedAt        DateTime? @map("reviewed_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trade Trade @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+
+  @@map("trade_reviews")
+}
+
+model MistakeTag {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  name        String
+  category    String
+  description String?
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user   User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trades TradeMistakeTag[]
+
+  @@unique([userId, name])
+  @@map("mistake_tags")
+}
+
+model TradeMistakeTag {
+  tradeId      String @map("trade_id") @db.Uuid
+  mistakeTagId String @map("mistake_tag_id") @db.Uuid
+
+  trade      Trade      @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+  mistakeTag MistakeTag @relation(fields: [mistakeTagId], references: [id], onDelete: Cascade)
+
+  @@id([tradeId, mistakeTagId])
+  @@map("trade_mistake_tags")
+}
+
+model PlaybookNote {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  strategyId String?  @map("strategy_id") @db.Uuid
+  title      String
+  noteType   String   @map("note_type")
+  contentMd  String   @map("content_md")
+  tags       String[] @default([])
+  isPinned   Boolean  @default(false) @map("is_pinned")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  strategy   TradingStrategy?    @relation(fields: [strategyId], references: [id], onDelete: SetNull)
+  tradeLinks PlaybookTradeLink[]
+
+  @@index([userId, noteType])
+  @@map("playbook_notes")
+}
+
+model PlaybookTradeLink {
+  playbookNoteId String @map("playbook_note_id") @db.Uuid
+  tradeId        String @map("trade_id") @db.Uuid
+
+  playbookNote PlaybookNote @relation(fields: [playbookNoteId], references: [id], onDelete: Cascade)
+  trade        Trade        @relation(fields: [tradeId], references: [id], onDelete: Cascade)
+
+  @@id([playbookNoteId, tradeId])
+  @@map("playbook_trade_links")
+}
+
+model RiskProfile {
+  userId                  String   @id @map("user_id") @db.Uuid
+  maxTradingAllocationPct Decimal  @default(10) @map("max_trading_allocation_pct") @db.Decimal(8, 4)
+  maxRiskPerTradePct      Decimal  @default(0.5) @map("max_risk_per_trade_pct") @db.Decimal(8, 4)
+  maxPortfolioDrawdownPct Decimal  @default(10) @map("max_portfolio_drawdown_pct") @db.Decimal(8, 4)
+  maxDailyLossPct         Decimal  @default(2) @map("max_daily_loss_pct") @db.Decimal(8, 4)
+  maxConsecutiveLosses    Int      @default(3) @map("max_consecutive_losses")
+  defaultPaperCapital     Decimal  @default(100000000) @map("default_paper_capital") @db.Decimal(24, 8)
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("risk_profiles")
+}
+
+model RiskRule {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  ruleType       String   @map("rule_type")
+  thresholdValue Decimal  @map("threshold_value") @db.Decimal(24, 8)
+  scope          String   @default("REAL")
+  isEnabled      Boolean  @default(true) @map("is_enabled")
+  description    String?
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user   User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  alerts RiskAlert[]
+
+  @@index([userId])
+  @@map("risk_rules")
+}
+
+model RiskAlert {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  riskRuleId     String?   @map("risk_rule_id") @db.Uuid
+  tradeId        String?   @map("trade_id") @db.Uuid
+  severity       String
+  alertType      String    @map("alert_type")
+  message        String
+  contextJson    Json      @default("{}") @map("context_json")
+  acknowledgedAt DateTime? @map("acknowledged_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  riskRule RiskRule? @relation(fields: [riskRuleId], references: [id], onDelete: SetNull)
+  trade    Trade?    @relation(fields: [tradeId], references: [id], onDelete: SetNull)
+
+  @@index([userId, acknowledgedAt])
+  @@map("risk_alerts")
+}
+
+model ImportBatch {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  module          String
+  filename        String
+  fileFingerprint String   @map("file_fingerprint")
+  totalRows       Int      @map("total_rows")
+  importedRows    Int      @default(0) @map("imported_rows")
+  skippedRows     Int      @default(0) @map("skipped_rows")
+  previewRows     Json     @default("[]") @map("preview_rows")
+  status          String   @default("PREVIEW")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user                  User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  financeTransactions   FinanceTransaction[]
+  investmentTxns        InvestmentTransaction[]
+
+  @@index([userId, status])
+  @@map("import_batches")
+}
+
+model Portfolio {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId          String   @map("user_id") @db.Uuid
+  name            String
+  baseCurrency    String   @map("base_currency") @db.Char(3)
+  costBasisMethod String   @default("WAC") @map("cost_basis_method")
+  description     String?
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user              User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions      InvestmentTransaction[]
+  holdingsSnapshots HoldingsSnapshot[]
+
+  @@index([userId])
+  @@map("portfolios")
+}
+
+model Instrument {
+  id                String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String? @map("user_id") @db.Uuid
+  symbol            String
+  name              String
+  assetClass        String  @map("asset_class")
+  exchange          String?
+  currencyCode      String  @map("currency_code") @db.Char(3)
+  quantityPrecision Int     @default(0) @map("quantity_precision")
+
+  user              User?                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prices            InstrumentPrice[]
+  transactions      InvestmentTransaction[]
+  holdingsSnapshots HoldingsSnapshot[]
+
+  @@index([symbol, exchange])
+  @@map("instruments")
+}
+
+model InstrumentPrice {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  instrumentId String   @map("instrument_id") @db.Uuid
+  priceDate    DateTime @map("price_date") @db.Date
+  price        Decimal  @db.Decimal(24, 8)
+  currencyCode String   @map("currency_code") @db.Char(3)
+  source       String   @default("MANUAL")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  instrument Instrument @relation(fields: [instrumentId], references: [id], onDelete: Cascade)
+
+  @@index([instrumentId, priceDate(sort: Desc)])
+  @@map("instrument_prices")
+}
+
+model InvestmentTransaction {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  portfolioId   String    @map("portfolio_id") @db.Uuid
+  instrumentId  String?   @map("instrument_id") @db.Uuid
+  txnType       String    @map("txn_type")
+  quantity      Decimal   @default(0) @db.Decimal(24, 8)
+  unitPrice     Decimal   @default(0) @map("unit_price") @db.Decimal(24, 8)
+  feeAmount     Decimal   @default(0) @map("fee_amount") @db.Decimal(24, 8)
+  totalAmount   Decimal   @map("total_amount") @db.Decimal(24, 8)
+  currencyCode  String    @map("currency_code") @db.Char(3)
+  txnDate       DateTime  @map("txn_date") @db.Date
+  source        String    @default("MANUAL")
+  importBatchId String?   @map("import_batch_id") @db.Uuid
+  note          String?
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  portfolio   Portfolio    @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  instrument  Instrument?  @relation(fields: [instrumentId], references: [id], onDelete: SetNull)
+  importBatch ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+
+  @@index([userId, portfolioId, txnDate])
+  @@map("investment_transactions")
+}
+
+model HoldingsSnapshot {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  portfolioId    String   @map("portfolio_id") @db.Uuid
+  instrumentId   String   @map("instrument_id") @db.Uuid
+  asOfDate       DateTime @map("as_of_date") @db.Date
+  quantity       Decimal  @db.Decimal(24, 8)
+  avgCost        Decimal  @map("avg_cost") @db.Decimal(24, 8)
+  totalCost      Decimal  @map("total_cost") @db.Decimal(24, 8)
+  latestPrice    Decimal  @map("latest_price") @db.Decimal(24, 8)
+  marketValue    Decimal  @map("market_value") @db.Decimal(24, 8)
+  unrealizedPnl  Decimal  @map("unrealized_pnl") @db.Decimal(24, 8)
+  realizedPnlCum Decimal  @map("realized_pnl_cum") @db.Decimal(24, 8)
+  dividendsCum   Decimal  @map("dividends_cum") @db.Decimal(24, 8)
+  priceSource    String   @map("price_source")
+  priceAsOf      DateTime @map("price_as_of") @db.Date
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  portfolio  Portfolio  @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  instrument Instrument @relation(fields: [instrumentId], references: [id], onDelete: Cascade)
+
+  @@unique([portfolioId, instrumentId])
+  @@index([userId, portfolioId])
+  @@map("holdings_snapshots")
+}
+
+model FinancialGoal {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                 String   @map("user_id") @db.Uuid
+  name                   String
+  goalType               String   @map("goal_type")
+  targetAmount           Decimal  @map("target_amount") @db.Decimal(24, 8)
+  currentAmount          Decimal  @default(0) @map("current_amount") @db.Decimal(24, 8)
+  currencyCode           String   @map("currency_code") @db.Char(3)
+  targetDate             DateTime @map("target_date") @db.Date
+  inflationAssumptionPct Decimal? @map("inflation_assumption_pct") @db.Decimal(8, 4)
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contributions GoalContribution[]
+
+  @@index([userId])
+  @@map("financial_goals")
+}
+
+model GoalContribution {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  goalId           String   @map("goal_id") @db.Uuid
+  amount           Decimal  @db.Decimal(24, 8)
+  contributionDate DateTime @map("contribution_date") @db.Date
+  note             String?
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal FinancialGoal @relation(fields: [goalId], references: [id], onDelete: Cascade)
+
+  @@index([goalId])
+  @@map("goal_contributions")
+}
+
+model MarketCandle {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  symbol       String
+  displayName  String   @map("display_name")
+  market       String
+  currencyCode String   @map("currency_code") @db.Char(3)
+  candleDate   DateTime @map("candle_date") @db.Date
+  open         Decimal  @db.Decimal(24, 8)
+  high         Decimal  @db.Decimal(24, 8)
+  low          Decimal  @db.Decimal(24, 8)
+  close        Decimal  @db.Decimal(24, 8)
+  volume       Decimal  @db.Decimal(24, 8)
+  source       String
+  fetchedAt    DateTime @default(now()) @map("fetched_at") @db.Timestamptz(6)
+
+  @@unique([symbol, candleDate])
+  @@index([symbol, candleDate(sort: Desc)])
+  @@map("market_candles")
+}
+
+model MarketDailyDigest {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  digestDate        DateTime @unique @map("digest_date") @db.Date
+  marketBreadthUp   Int      @map("market_breadth_up")
+  marketBreadthDown Int      @map("market_breadth_down")
+  marketBreadthFlat Int      @map("market_breadth_flat")
+  avgChangePct      Decimal  @map("avg_change_pct") @db.Decimal(12, 4)
+  topGainerSymbol   String?  @map("top_gainer_symbol")
+  topGainerPct      Decimal? @map("top_gainer_pct") @db.Decimal(12, 4)
+  topLoserSymbol    String?  @map("top_loser_symbol")
+  topLoserPct       Decimal? @map("top_loser_pct") @db.Decimal(12, 4)
+  summaryText       String   @map("summary_text")
+  source            String
+  asOf              DateTime @map("as_of") @db.Timestamptz(6)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("market_daily_digests")
+}
+
+model AiAssistantConsent {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId        String    @unique @map("user_id") @db.Uuid
+  isEnabled     Boolean   @default(false) @map("is_enabled")
+  allowCashFlow Boolean   @default(false) @map("allow_cash_flow")
+  allowRisk     Boolean   @default(false) @map("allow_risk")
+  allowTrading  Boolean   @default(false) @map("allow_trading")
+  providerMode  String    @default("LOCAL_RULE_ENGINE") @map("provider_mode")
+  consentedAt   DateTime? @map("consented_at") @db.Timestamptz(6)
+  revokedAt     DateTime? @map("revoked_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("ai_assistant_consents")
+}
+
+model MarketSyncConfig {
+  id                          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId                      String    @unique @map("user_id") @db.Uuid
+  isEnabled                   Boolean   @default(false) @map("is_enabled")
+  intervalMinutes             Int       @default(60) @map("interval_minutes")
+  syncMarketPrices            Boolean   @default(true) @map("sync_market_prices")
+  syncFxRates                 Boolean   @default(true) @map("sync_fx_rates")
+  volatilityAlertThresholdPct Decimal   @default(3.0) @map("volatility_alert_threshold_pct") @db.Decimal(8, 4)
+  lastRunAt                   DateTime? @map("last_run_at") @db.Timestamptz(6)
+  updatedAt                   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("market_sync_configs")
+}
+
+model MarketSyncRun {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId              String?   @map("user_id") @db.Uuid
+  triggerType         String    @map("trigger_type")
+  status              String
+  marketSymbolsSynced Int       @default(0) @map("market_symbols_synced")
+  fxRatesSynced       Int       @default(0) @map("fx_rates_synced")
+  marketSource        String?   @map("market_source")
+  fxSource            String?   @map("fx_source")
+  volatilityAlerts    Json      @default("[]") @map("volatility_alerts")
+  errorMessage        String?   @map("error_message")
+  startedAt           DateTime  @default(now()) @map("started_at") @db.Timestamptz(6)
+  finishedAt          DateTime? @map("finished_at") @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([startedAt(sort: Desc)])
+  @@index([userId, startedAt(sort: Desc)])
+  @@map("market_sync_runs")
+}
+
+model BacktestRun {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  symbol         String
+  strategyType   String   @map("strategy_type")
+  paramsJson     Json     @map("params_json")
+  initialCapital Decimal  @map("initial_capital") @db.Decimal(24, 8)
+  finalEquity    Decimal  @map("final_equity") @db.Decimal(24, 8)
+  totalReturnPct Decimal  @map("total_return_pct") @db.Decimal(12, 4)
+  maxDrawdownPct Decimal  @map("max_drawdown_pct") @db.Decimal(12, 4)
+  winRatePct     Decimal  @map("win_rate_pct") @db.Decimal(8, 4)
+  profitFactor   Decimal? @map("profit_factor") @db.Decimal(12, 4)
+  totalTrades    Int      @map("total_trades")
+  engineSource   String   @map("engine_source")
+  resultJson     Json     @map("result_json")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("backtest_runs")
+}
+
+model UserSubscription {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId             String   @unique @map("user_id") @db.Uuid
+  planTier           String   @default("FREE") @map("plan_tier")
+  status             String   @default("ACTIVE")
+  billingCycle       String   @default("MONTHLY") @map("billing_cycle")
+  maxAccounts        Int      @default(5) @map("max_accounts")
+  maxPortfolios      Int      @default(2) @map("max_portfolios")
+  maxBacktestsPerDay Int      @default(10) @map("max_backtests_per_day")
+  aiAssistantEnabled Boolean  @default(true) @map("ai_assistant_enabled")
+  startedAt          DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_subscriptions")
+}
