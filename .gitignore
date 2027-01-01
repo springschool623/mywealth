@@ -30,3 +30,11 @@ backups/*.tar
 Thumbs.db
 .vscode/
 .idea/
+
+# Android / Capacitor build outputs
+frontend/android/.gradle/
+frontend/android/build/
+frontend/android/app/build/
+frontend/android/local.properties
+releases/
+*.apk
